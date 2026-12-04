@@ -549,6 +549,25 @@ body:has(.card.show) .key{max-width:calc(100% - 440px);flex-wrap:wrap;row-gap:2p
 @media (max-width:700px){#fine{font-size:8.5px;line-height:1.3;padding:3px 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#fine.open{display:block;-webkit-line-clamp:unset}.strip{min-height:0}main{touch-action:none}}
 
 @media (max-width:700px){html body #card.card{top:auto!important;bottom:6px!important;height:auto!important;max-height:56%!important;overflow-y:auto!important}html body #card.card .hero{height:110px!important}#fine{max-height:2.75em}#fine.open{max-height:none}}
+
+#world{will-change:transform}
+@media (max-width:700px){
+ body:has(#tourbar.show) #card.card{display:none!important}
+ body:has(#tourbar.show) .dock{display:none!important}
+ #pcap{left:8px!important;right:8px!important;top:8px!important;transform:none!important;max-width:none!important;width:auto!important}
+ body:has(.card.show) #pcap{left:8px!important;max-width:none!important}
+ #pcap b{font-size:19px!important}#pcap em{font-size:12px!important}#pcap .pb i{width:18px}
+ .tourbar{left:50%!important;transform:translateX(-50%)!important;bottom:10px!important;padding:4px 6px 4px 12px!important}
+ .tourbar span{font-size:13px!important}.tourbar button{width:30px!important;height:30px!important}
+ .strip{padding:0 3px!important;overflow:hidden!important}
+ .stq{display:none!important}
+ .fr{flex:1 1 0!important;min-width:0!important;margin:0 2px!important;padding:4px 4px!important;height:54px!important}
+ .fr b{font-size:12px!important;line-height:1.05!important;white-space:normal!important;letter-spacing:.01em!important}
+ .fr small{font-size:8.5px!important;line-height:1.15!important;white-space:normal!important;display:block;margin-top:2px}
+ .fr:not(:last-child):after{display:none!important}
+}
+
+@media (max-width:700px){body:has(#tourbar.show) .zoom{display:none!important}}
 </style></head><body><div class="app" id="app">
 <header><div class="logo"><div class="star"><span style="color:#E8572A;transform:rotate(-4deg)">S</span><span style="color:#F2B134;transform:rotate(3deg)">T</span><span style="color:#2340A8;transform:rotate(-2deg)">A</span><span style="color:#2BA59B;transform:rotate(4deg)">R</span><span style="color:#EE6A8F;transform:rotate(-3deg)">R</span><span style="color:#E8572A;transform:rotate(2deg)">I</span><span style="color:#2340A8;transform:rotate(-4deg)">N</span><span style="color:#F2B134;transform:rotate(3deg)">G</span></div><b>LA PASSPORT · VISITOR MAP</b></div>
 <div class="fbar"><button class="chip" data-f="oly"><span class="mk oly"></span><span data-i="olys"></span></button><button class="chip" data-f="para"><span class="mk para"></span><span data-i="paras"></span></button><button class="chip" data-f="fan"><span class="mk fan"></span><span data-i="fans"></span></button><button class="chip" data-f="city"><span class="mk city"></span><span data-i="citys"></span></button><button class="chip" data-f="transport"><span class="mk transport"></span><span data-i="transports"></span></button><div class="more"><button class="chip mbtn" id="moreBtn">+ <span data-i="afield"></span></button><div class="fa" id="fa"></div></div></div>
@@ -610,16 +629,16 @@ D.offmap.forEach(o=>{const el=document.createElement('div');el.className='edge';
   el.onclick=e=>{e.stopPropagation();openCard(o,true)};document.getElementById('fa').appendChild(el);o.el=el;});
 // ---------- view transform
 let s=1,tx=0,ty=0,s0=1,lastW=0;
-function fit(){const r=main.getBoundingClientRect();lastW=r.width;s0=Math.max(r.width/D.W,r.height/D.H);s=s0;if(innerWidth<=700){try{const c=byId('coliseum');tx=r.width/2-c.x*s;ty=r.height/2-c.y*s}catch(e){tx=(r.width-D.W*s)/2}}apply()}
-function clamp(){const r=main.getBoundingClientRect();const cw=D.W*s,ch=D.H*s,PL=0,PR=document.getElementById('card').classList.contains('show')&&innerWidth>700?460:0;tx=Math.min(PL,Math.max(r.width-cw-PR,tx));ty=Math.min(0,Math.max(r.height-ch,ty))}
+function fit(){const r=main.getBoundingClientRect();lastW=r.width;s0=Math.max(r.width/D.W,r.height/D.H);window.SMIN=innerWidth<=700?Math.min(r.width/D.W,r.height/D.H):s0;s=s0;if(innerWidth<=700){try{const c=byId('coliseum');tx=r.width/2-c.x*s;ty=r.height/2-c.y*s}catch(e){tx=(r.width-D.W*s)/2}}apply()}
+function clamp(){const r=main.getBoundingClientRect();const cw=D.W*s,ch=D.H*s,PL=0,PR=document.getElementById('card').classList.contains('show')&&innerWidth>700?460:0;tx=cw<=r.width-PR?(r.width-PR-cw)/2:Math.min(PL,Math.max(r.width-cw-PR,tx));ty=ch<=r.height?(r.height-ch)/2:Math.min(0,Math.max(r.height-ch,ty))}
 function apply(){clamp();applyRaw()}
-let rafId=0;function applyRaw(){world.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';world.style.setProperty('--k',(1/s*Math.min(1.2,Math.max(.85,s/s0*.9))).toFixed(3));world.classList.toggle('far',s/s0<1.7)}
+let rafId=0;let _ls=-1;function applyRaw(){world.style.transform='translate3d('+tx+'px,'+ty+'px,0) scale('+s+')';if(s===_ls)return;_ls=s;world.style.setProperty('--k',(1/s*Math.min(1.2,Math.max(.85,s/s0*.9))).toFixed(3));world.classList.toggle('far',s/s0<1.7)}
 function anim(fn){const f={s,tx,ty};fn();clamp();const t={s,tx,ty};s=f.s;tx=f.tx;ty=f.ty;const t0=performance.now();cancelAnimationFrame(rafId);
   const step=now=>{let k=Math.min(1,(now-t0)/850);k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;s=f.s+(t.s-f.s)*k;tx=f.tx+(t.tx-f.tx)*k;ty=f.ty+(t.ty-f.ty)*k;applyRaw();if(k<1)rafId=requestAnimationFrame(step)};rafId=requestAnimationFrame(step);clearTimeout(anim._t);anim._t=setTimeout(()=>{cancelAnimationFrame(rafId);s=t.s;tx=t.tx;ty=t.ty;applyRaw()},950)}
-const SMAX=()=>Math.max(s0*1.15,Math.min(s0*4,2.6/(window.devicePixelRatio||1)));function zoomAt(f,cx,cy){const ns=Math.min(SMAX(),Math.max(s0,s*f));tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()}
+const SMAX=()=>Math.max(s0*1.15,Math.min(s0*4,2.6/(window.devicePixelRatio||1)));function zoomAt(f,cx,cy){const ns=Math.min(SMAX(),Math.max(window.SMIN||s0,s*f));tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()}
 main.addEventListener('wheel',e=>{e.preventDefault();const r=main.getBoundingClientRect();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX-r.left,e.clientY-r.top)},{passive:false});
 let dr=null;main.addEventListener('pointerdown',e=>{if(e.target.closest('.card,.zoom,.pin,.tourbar'))return;dr={x:e.clientX,y:e.clientY,tx,ty,m:0};main.classList.add('drag')});
-addEventListener('pointermove',e=>{if(!dr)return;dr.m=Math.abs(e.clientX-dr.x)+Math.abs(e.clientY-dr.y);tx=dr.tx+e.clientX-dr.x;ty=dr.ty+e.clientY-dr.y;apply()});
+addEventListener('pointermove',e=>{if(!dr)return;dr.m=Math.abs(e.clientX-dr.x)+Math.abs(e.clientY-dr.y);tx=dr.tx+e.clientX-dr.x;ty=dr.ty+e.clientY-dr.y;if(!applyRaw._q){applyRaw._q=requestAnimationFrame(()=>{applyRaw._q=0;apply()})}});
 addEventListener('pointerup',e=>{if(dr&&dr.m<4&&e.target.closest('main')&&!e.target.closest('.card,.zoom,.pin,.tourbar'))closeCard();dr=null;main.classList.remove('drag')});
 {const pts=new Map();let pin=null;main.style.touchAction='none';
 main.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.hypot(a.x-b.x,a.y-b.y)}}},true);
@@ -630,7 +649,7 @@ document.getElementById('zo').onclick=()=>{const r=main.getBoundingClientRect();
 document.getElementById('zr').onclick=()=>anim(()=>{const r=main.getBoundingClientRect();s0=Math.max(r.width/D.W,r.height/D.H);s=s0});
 addEventListener('resize',()=>{const w=main.getBoundingClientRect().width;if(Math.abs(w-lastW)>40){lastW=w;const r=main.getBoundingClientRect();s0=Math.max(r.width/D.W,r.height/D.H);if(s<s0)s=s0;apply()}});
 function focusOn(x,y,z){const r=main.getBoundingClientRect();const MOB=innerWidth<=700,cardW=document.getElementById('card').classList.contains('show')&&!MOB?460:0,PL=0,top=document.getElementById('pcap')&&document.getElementById('pcap').classList.contains('show')?150:0;
-  anim(()=>{s=Math.min(SMAX(),Math.max(s0*1.0,s0*(z||2.2)));tx=PL+(r.width-cardW-PL)/2-x*s;ty=(MOB&&document.getElementById('card').classList.contains('show'))?r.height*.2-y*s:top+(r.height-top)*.5-y*s})}
+  anim(()=>{s=Math.min(SMAX(),Math.max(s0*1.0,s0*(z||2.2)));tx=PL+(r.width-cardW-PL)/2-x*s;ty=(MOB&&document.getElementById('card').classList.contains('show')&&!document.getElementById('tourbar').classList.contains('show'))?r.height*.2-y*s:top+(r.height-top)*.5-y*s})}
 // ---------- lighting per phase
 const LIGHT={before:['#ffffff',0],olympics:['#ffcf73',.16],bridge:['#f39a5b',.22],para:['#e38fb6',.2],after:['#d8ccb4',.14]};
 function lighting(){const L=LIGHT[phase],t=document.getElementById('tint');t.style.background=L[0];t.style.opacity=L[1];document.getElementById('glow').style.opacity=0;document.getElementById('fw').innerHTML=''}
